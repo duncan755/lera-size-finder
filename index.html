@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Your Size</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: Lera Lee & Ivy palette (dusty blue header, cream page, warm brown, sage, sunny gold); each tab owns a colour; one narrow column. */
+:root{
+  --paper:#f9f5f2; --surface:#ffffff; --ink:#3a3029; --muted:#75675b; --line:#e8dfd5;
+  --blue:#82adc4; --blue-deep:#3f6f89; --blue-soft:#e3eff6;
+  --sage:#637e5e; --sage-deep:#4d6849; --sage-soft:#e4ecdf;
+  --gold:#e0b13c; --gold-deep:#8a6510; --gold-soft:#fbf0cf;
+  --brown:#8a5f3c; --brown-deep:#7a5232; --brown-soft:#f1e4d6;
+  --ok:#3f6a3a;
+  --display:"Baskervville","New York","Iowan Old Style","Apple Garamond",Baskerville,"Times New Roman",serif;
+  --body:"Baskervville","New York","Iowan Old Style","Apple Garamond",Baskerville,"Times New Roman",serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1f1b17; --surface:#2a2520; --ink:#f3ece3; --muted:#b2a698; --line:#41392f;
+    --blue-deep:#9cc4d9; --blue-soft:#243541; --sage-deep:#a3c19c; --sage-soft:#26301f;
+    --gold-deep:#ecc766; --gold-soft:#3a3016; --brown-deep:#d9a97c; --brown-soft:#3a2b1e; --ok:#a3c19c; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1f1b17; --surface:#2a2520; --ink:#f3ece3; --muted:#b2a698; --line:#41392f;
+  --blue-deep:#9cc4d9; --blue-soft:#243541; --sage-deep:#a3c19c; --sage-soft:#26301f;
+  --gold-deep:#ecc766; --gold-soft:#3a3016; --brown-deep:#d9a97c; --brown-soft:#3a2b1e; --ok:#a3c19c; color-scheme:dark;
+}
+/* section colours: --c fill, --c-text readable accent, --c-soft tint, --on text on fill */
+#p-ring,[data-tab="ring"]{--c:var(--blue);--c-text:var(--blue-deep);--c-soft:var(--blue-soft);--on:#2a2420}
+#p-wrist,[data-tab="wrist"]{--c:var(--sage);--c-text:var(--sage-deep);--c-soft:var(--sage-soft);--on:#ffffff}
+#p-neck,[data-tab="neck"]{--c:var(--gold);--c-text:var(--gold-deep);--c-soft:var(--gold-soft);--on:#2a2420}
+#p-mine,[data-tab="mine"]{--c:var(--brown);--c-text:var(--brown-deep);--c-soft:var(--brown-soft);--on:#ffffff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;letter-spacing:.01em;-webkit-text-size-adjust:100%}
+header.top{background:var(--blue);border-bottom:5px solid transparent;border-image:linear-gradient(90deg,var(--blue) 0 25%,var(--sage) 25% 50%,var(--gold) 50% 75%,var(--brown) 75% 100%) 1}
+.topin{max-width:560px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 64px}
+.brand{font-family:var(--display);font-size:26px;font-weight:400;font-style:italic;letter-spacing:.03em;color:#fff;text-shadow:0 1px 2px rgba(40,60,75,.35)}
+button{font:inherit;color:inherit}
+.lang{min-height:44px;min-width:48px;border:0;background:#fff;color:#2a2420;border-radius:0;padding:0 14px;cursor:pointer;font-size:12px;letter-spacing:.18em}
+h1{font-family:var(--display);font-weight:400;font-size:28px;line-height:1.25;letter-spacing:.19em;text-transform:uppercase;margin:26px 0 12px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:20px;line-height:1.3;letter-spacing:.19em;text-transform:uppercase;margin:0 0 14px;padding-bottom:6px;border-bottom:3px solid var(--c);display:inline-block;text-wrap:balance}
+h3{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--c-text);margin:22px 0 8px;font-weight:600}
+p{margin:0 0 12px}
+.lead{color:var(--muted);max-width:46ch}
+.need{border:1px solid var(--line);border-left:5px solid var(--gold);background:var(--gold-soft);border-radius:0;padding:12px 14px;margin:16px 0 20px;font-size:15px}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--paper);padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tab{min-height:48px;border:0;border-bottom:4px solid var(--c);background:var(--surface);border-radius:0;cursor:pointer;font-weight:400;font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-align:center;line-height:1.3;color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--c);color:var(--on)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.panel[hidden]{display:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:0;overflow:hidden;margin:6px 0 14px}
+.seg button{min-height:48px;border:0;background:var(--surface);cursor:pointer;font-weight:400;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.seg button[aria-pressed="true"]{background:var(--c-soft);color:var(--c-text);font-weight:600;box-shadow:inset 0 -4px 0 var(--c)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:0;padding:16px;margin:12px 0}
+.btn{min-height:48px;padding:0 20px;border-radius:0;border:1px solid var(--brown);background:var(--brown);color:#fff;font-weight:400;font-size:13px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+.btn:hover{background:var(--brown-deep)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--c, var(--brown));border-width:2px}
+.btn.ghost:hover{background:var(--c-soft, var(--brown-soft))}
+.btn.small{min-height:44px;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>*{min-width:0}
+label.f{display:block;font-size:15px;color:var(--muted);margin-bottom:4px}
+input[type=number],select{min-height:46px;border:1px solid var(--line);border-radius:0;background:var(--paper);color:var(--ink);padding:0 12px;font:inherit}
+input[type=number]{width:110px}
+input[type=range]{width:100%;accent-color:var(--c);min-height:32px}
+.tip{font-size:14px;color:var(--muted)}
+.hint{font-weight:600;margin:12px 0;color:var(--c-text)}
+.canvaswrap{display:flex;justify-content:center;margin:10px 0;background:var(--paper);border-radius:0}
+canvas{display:block;touch-action:none;max-width:100%;border-radius:0}
+.bar{height:34px;border-radius:0;background:var(--c-soft);border:2px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--c-text);font-weight:600;margin:10px 0 8px;max-width:100%}
+.circlebox{display:flex;align-items:center;justify-content:center;height:180px;margin:6px 0}
+.circle{border:3px solid var(--c);border-radius:50%;background:transparent}
+.big{font-family:var(--display);font-size:38px;line-height:1.1;font-weight:400;letter-spacing:.04em}
+.big small{font-family:var(--body);font-size:16px;color:var(--muted);font-weight:400;letter-spacing:.01em}
+.res{border-top:5px solid var(--c)}
+.res .label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--c-text);font-weight:600;margin-bottom:6px}
+.res.empty .big{color:var(--muted);font-size:20px;letter-spacing:.02em}
+table.t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+table.t td{padding:7px 0;border-top:1px solid var(--line)}
+table.t td:last-child{text-align:right;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.chip{border-radius:0;padding:5px 12px;font-size:15px;font-variant-numeric:tabular-nums;background:var(--gold-soft);border:1px solid var(--gold)}
+.chip:first-child{background:var(--blue-soft);border-color:var(--blue)}
+.chip b{font-weight:600}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:0;background:var(--surface);color:var(--ink);font:inherit;padding:10px;resize:vertical}
+.warn{color:#b3411f;font-size:14px;margin:6px 0 0}
+.ok{color:var(--ok)}
+footer{margin-top:36px;font-size:13px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion: no-preference){.tab,.btn{transition:background .15s,color .15s}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+    <div class="brand">Lera Lee &amp; Ivy</div>
+    <button class="lang" id="lang" type="button" aria-label="Language">IT</button>
+  </div></header>
+<div class="wrap">
+
+  <h1 data-i18n="h1">Find your size</h1>
+  <p class="lead" data-i18n="lead"></p>
+  <div class="need" data-i18n="need"></div>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" id="tab-ring" aria-controls="p-ring" data-tab="ring" data-i18n="tabRing"></button>
+    <button class="tab" role="tab" id="tab-wrist" aria-controls="p-wrist" data-tab="wrist" data-i18n="tabWrist"></button>
+    <button class="tab" role="tab" id="tab-neck" aria-controls="p-neck" data-tab="neck" data-i18n="tabNeck"></button>
+    <button class="tab" role="tab" id="tab-mine" aria-controls="p-mine" data-tab="mine" data-i18n="tabMine"></button>
+  </div>
+
+  <!-- RING -->
+  <section class="panel" id="p-ring" role="tabpanel" aria-labelledby="tab-ring">
+    <h2 data-i18n="ringH"></h2>
+    <div class="seg" role="group">
+      <button type="button" id="m-match" data-i18n="ringM1"></button>
+      <button type="button" id="m-strip" data-i18n="ringM2"></button>
+    </div>
+    <div id="ring-match">
+      <div class="card">
+        <h3 style="margin-top:0" data-i18n="cal1"></h3>
+        <p data-i18n="calText"></p>
+        <div class="bar" id="calbar"><span data-i18n="calBar"></span></div>
+        <div class="row">
+          <button class="btn ghost small" type="button" id="cal-minus" aria-label="Narrower">−</button>
+          <input type="range" id="cal-range" min="120" max="400" step="1" style="flex:1" aria-label="Bar width">
+          <button class="btn ghost small" type="button" id="cal-plus" aria-label="Wider">+</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0" data-i18n="cal2"></h3>
+        <p data-i18n="matchText"></p>
+        <div class="circlebox"><div class="circle" id="circle"></div></div>
+        <label class="f" for="dia-range"><span data-i18n="diaLabel"></span>: <b id="dia-val"></b></label>
+        <input type="range" id="dia-range" min="13" max="23" step="0.1">
+      </div>
+    </div>
+    <div id="ring-strip" hidden>
+      <p data-i18n="fingerText"></p>
+      <div id="meas-ring"></div>
+    </div>
+    <div class="card res" id="res-ring"></div>
+  </section>
+
+  <!-- WRIST -->
+  <section class="panel" id="p-wrist" role="tabpanel" aria-labelledby="tab-wrist" hidden>
+    <h2 data-i18n="wristH"></h2>
+    <p data-i18n="wristText"></p>
+    <div id="meas-wrist"></div>
+    <div class="card res" id="res-wrist"></div>
+  </section>
+
+  <!-- NECK -->
+  <section class="panel" id="p-neck" role="tabpanel" aria-labelledby="tab-neck" hidden>
+    <h2 data-i18n="neckH"></h2>
+    <p data-i18n="neckText"></p>
+    <div id="meas-neck"></div>
+    <div class="card res" id="res-neck"></div>
+  </section>
+
+  <!-- MINE -->
+  <section class="panel" id="p-mine" role="tabpanel" aria-labelledby="tab-mine" hidden>
+    <h2 data-i18n="mineH"></h2>
+    <p class="lead" data-i18n="mineText"></p>
+    <div class="card" id="mine-card"></div>
+    <label class="f" for="mine-text" data-i18n="mineBox"></label>
+    <textarea id="mine-text" readonly></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" type="button" id="copy" data-i18n="copy"></button>
+      <button class="btn ghost" type="button" id="clear" data-i18n="clear"></button>
+    </div>
+    <p class="tip" id="copy-msg" role="status" style="margin-top:8px"></p>
+  </section>
+
+  <footer data-i18n="foot"></footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- Text, English and Italian ---------- */
+const T = {
+en:{
+ h1:"Find your size",
+ lead:"Measure your ring, wrist and neck with your phone. Then keep your sizes in one place to share when you order jewelry.",
+ need:"You will need a bank card (any standard-size card), a strip of paper or a piece of string, and a flat table.",
+ tabRing:"Ring", tabWrist:"Wrist", tabNeck:"Neck", tabMine:"My sizes",
+ ringH:"Ring size", ringM1:"Match a ring", ringM2:"Measure finger",
+ cal1:"Step 1. Match your screen to your card",
+ calText:"Hold a bank card sideways so its short edge lies along the bar. Move the slider until the bar is exactly as wide as that edge.",
+ calBar:"Short edge of your card",
+ cal2:"Step 2. Match your ring",
+ matchText:"Lay a ring that fits you well flat on the circle. Move the slider until the circle meets the inside edge of the ring.",
+ diaLabel:"Inside diameter",
+ fingerText:"Wrap a thin strip of paper or string once around the finger you will wear the ring on. Mark where it overlaps, unwrap it, and lay it flat next to your card. Photograph it from directly above.",
+ wristH:"Wrist size",
+ wristText:"Wrap a strip of paper or string snugly around your wrist, just above the wrist bone. Mark where it overlaps, unwrap it, and lay it flat next to your card.",
+ neckH:"Neck size",
+ neckText:"Wrap a piece of string or ribbon around the base of your neck, where a necklace would sit, loose enough to breathe. Mark the overlap, unwrap it, and lay it straight next to your card. Hold the phone higher so the whole length fits.",
+ mTake:"Take photo", mChoose:"Choose photo", mUndo:"Undo point", mReset:"Start over",
+ mTip:"Lay the card and the strip flat on the same surface, side by side. Hold the phone directly above them with both fully in view.",
+ hNone:"Add a photo to begin.",
+ hCard:"Tap corner {n} of 4 on your card. Start at any corner and go along a long edge first, then around.",
+ hS1:"Now tap one end of your strip.",
+ hS2:"Tap the other end, at your mark.",
+ hDone:"Done. Drag any point to fine-tune.",
+ mLen:"Strip length", mManual:"Or type what a tape measure says", mUse:"Use this",
+ wBad:"That length looks unlikely. Check that all four card corners are on the card.",
+ rRing:"Your ring size", rWrist:"Your wrist", rNeck:"Your neck", none:"Not measured yet",
+ inside:"Inside diameter", circ:"Circumference",
+ bracelet:"Bracelet length", necklace:"Necklace length",
+ snug:"Snug", comfy:"Comfortable", loose:"Relaxed", choker:"Close to the neck",
+ guide:"A guide only. If you are between ring sizes, choose the larger one, especially for a wide band.",
+ mineH:"My sizes",
+ mineText:"Your sizes are saved on this phone. Copy them into your order notes or a message.",
+ mineBox:"Text to share", copy:"Copy sizes", clear:"Clear all", copied:"Copied.", copyFail:"Press and hold the text above to copy it.",
+ mineEmpty:"Measure your ring, wrist or neck and your sizes will appear here.",
+ shareHead:"My sizes", ringWord:"Ring", wristWord:"Wrist", neckWord:"Neck",
+ foot:"Sizes are estimates from a photo. Please check them before ordering a made-to-measure piece."
+},
+it:{
+ h1:"Trova la tua misura",
+ lead:"Misura anello, polso e collo con il telefono. Poi tieni le tue misure in un unico posto da condividere quando ordini un gioiello.",
+ need:"Ti serve una carta di credito o bancomat (formato standard), una striscia di carta o un filo, e un tavolo piano.",
+ tabRing:"Anello", tabWrist:"Polso", tabNeck:"Collo", tabMine:"Misure",
+ ringH:"Misura dell'anello", ringM1:"Confronta un anello", ringM2:"Misura il dito",
+ cal1:"Passo 1. Adatta lo schermo alla tua carta",
+ calText:"Tieni la carta di traverso, con il lato corto lungo la barra. Muovi il cursore finché la barra è larga esattamente come quel lato.",
+ calBar:"Lato corto della carta",
+ cal2:"Passo 2. Confronta il tuo anello",
+ matchText:"Appoggia un anello che ti calza bene sul cerchio. Muovi il cursore finché il cerchio tocca il bordo interno dell'anello.",
+ diaLabel:"Diametro interno",
+ fingerText:"Avvolgi una striscia sottile di carta o un filo attorno al dito su cui porterai l'anello. Segna dove si sovrappone, srotola e appoggia sul piano accanto alla carta. Fotografa dall'alto.",
+ wristH:"Misura del polso",
+ wristText:"Avvolgi una striscia di carta o un filo attorno al polso, appena sopra l'osso. Segna dove si sovrappone, srotola e appoggia sul piano accanto alla carta.",
+ neckH:"Misura del collo",
+ neckText:"Avvolgi un filo o un nastro attorno alla base del collo, dove starebbe una collana, abbastanza largo da respirare. Segna la sovrapposizione, srotola e stendi dritto accanto alla carta. Tieni il telefono più in alto per inquadrare tutta la lunghezza.",
+ mTake:"Scatta una foto", mChoose:"Scegli una foto", mUndo:"Annulla punto", mReset:"Ricomincia",
+ mTip:"Appoggia la carta e la striscia sulla stessa superficie, una accanto all'altra. Tieni il telefono sopra di loro, con entrambe interamente inquadrate.",
+ hNone:"Aggiungi una foto per iniziare.",
+ hCard:"Tocca l'angolo {n} di 4 della carta. Parti da un angolo e vai prima lungo un lato lungo, poi tutto intorno.",
+ hS1:"Ora tocca un'estremità della striscia.",
+ hS2:"Tocca l'altra estremità, dove hai fatto il segno.",
+ hDone:"Fatto. Trascina un punto per regolare.",
+ mLen:"Lunghezza della striscia", mManual:"Oppure scrivi la misura del metro", mUse:"Usa",
+ wBad:"Questa lunghezza sembra improbabile. Controlla che i quattro angoli siano sulla carta.",
+ rRing:"La tua misura di anello", rWrist:"Il tuo polso", rNeck:"Il tuo collo", none:"Non ancora misurato",
+ inside:"Diametro interno", circ:"Circonferenza",
+ bracelet:"Lunghezza del bracciale", necklace:"Lunghezza della collana",
+ snug:"Aderente", comfy:"Comoda", loose:"Morbida", choker:"Vicino al collo",
+ guide:"Solo indicativo. Se sei a metà tra due misure, scegli la maggiore, soprattutto per una fascia larga.",
+ mineH:"Le mie misure",
+ mineText:"Le tue misure sono salvate su questo telefono. Copiale nelle note dell'ordine o in un messaggio.",
+ mineBox:"Testo da condividere", copy:"Copia le misure", clear:"Cancella tutto", copied:"Copiato.", copyFail:"Tieni premuto sul testo sopra per copiarlo.",
+ mineEmpty:"Misura anello, polso o collo e le tue misure appariranno qui.",
+ shareHead:"Le mie misure", ringWord:"Anello", wristWord:"Polso", neckWord:"Collo",
+ foot:"Le misure sono stime ricavate da una foto. Controllale prima di ordinare un pezzo su misura."
+}};
+let lang = "en";
+try{ const s=localStorage.getItem("ll_lang"); if(s) lang=s; else if((navigator.language||"").toLowerCase().startsWith("it")) lang="it"; }catch(e){}
+const t = (k,v)=>{ let s=(T[lang]&&T[lang][k])||T.en[k]||k; if(v) for(const x in v) s=s.replace("{"+x+"}",v[x]); return s; };
+
+/* ---------- Storage ---------- */
+let sizes = {ring:null, wrist:null, neck:null};
+let ppm = null; // screen pixels per millimetre, from the card calibration
+try{ const s=JSON.parse(localStorage.getItem("ll_sizes")||"null"); if(s) sizes=Object.assign(sizes,s);
+     const p=parseFloat(localStorage.getItem("ll_ppm")); if(p>1) ppm=p; }catch(e){}
+const save = ()=>{ try{ localStorage.setItem("ll_sizes",JSON.stringify(sizes)); }catch(e){} };
+
+/* ---------- Maths ---------- */
+const CARD_W=85.6, CARD_H=53.98; // ISO/IEC 7810 ID-1, millimetres
+const RING = [[3,14.0],[3.5,14.4],[4,14.8],[4.5,15.2],[5,15.7],[5.5,16.1],[6,16.5],[6.5,16.9],[7,17.3],[7.5,17.7],
+  [8,18.2],[8.5,18.6],[9,19.0],[9.5,19.4],[10,19.8],[10.5,20.2],[11,20.6],[11.5,21.0],[12,21.3],[12.5,21.7],[13,22.1]];
+function ringFromDia(d){
+  let best=RING[0], bd=1e9;
+  for(const r of RING){ const e=Math.abs(r[1]-d); if(e<bd){bd=e;best=r;} }
+  const us=best[0], eu=Math.round(Math.PI*best[1]);
+  const idx=Math.min(25,Math.max(0,Math.round(9+(us-5)*2)));
+  const uk=String.fromCharCode(65+idx)+"½";
+  return {us, uk, eu, it:eu-40, dia:best[1]};
+}
+function solve(A,b){ // Gaussian elimination, 8x8
+  const n=b.length;
+  for(let i=0;i<n;i++){
+    let p=i; for(let r=i+1;r<n;r++) if(Math.abs(A[r][i])>Math.abs(A[p][i])) p=r;
+    [A[i],A[p]]=[A[p],A[i]]; [b[i],b[p]]=[b[p],b[i]];
+    for(let r=i+1;r<n;r++){ const f=A[r][i]/A[i][i]; for(let c=i;c<n;c++) A[r][c]-=f*A[i][c]; b[r]-=f*b[i]; }
+  }
+  const x=new Array(n).fill(0);
+  for(let i=n-1;i>=0;i--){ let s=b[i]; for(let c=i+1;c<n;c++) s-=A[i][c]*x[c]; x[i]=s/A[i][i]; }
+  return x;
+}
+function homography(src,dst){
+  const A=[],b=[];
+  for(let i=0;i<4;i++){
+    const [x,y]=src[i],[u,v]=dst[i];
+    A.push([x,y,1,0,0,0,-u*x,-u*y]); b.push(u);
+    A.push([0,0,0,x,y,1,-v*x,-v*y]); b.push(v);
+  }
+  return solve(A,b);
+}
+function mapPt(h,x,y){ const w=h[6]*x+h[7]*y+1; return [(h[0]*x+h[1]*y+h[2])/w,(h[3]*x+h[4]*y+h[5])/w]; }
+function stripLengthMm(pts){ // pts: 4 card corners (clockwise or not) then 2 strip ends, in image pixels
+  const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const longFirst = d(pts[0],pts[1]) >= d(pts[1],pts[2]);
+  const W= longFirst?CARD_W:CARD_H, H= longFirst?CARD_H:CARD_W;
+  const h=homography(pts.slice(0,4),[[0,0],[W,0],[W,H],[0,H]]);
+  const a=mapPt(h,pts[4][0],pts[4][1]), b=mapPt(h,pts[5][0],pts[5][1]);
+  return Math.hypot(a[0]-b[0],a[1]-b[1]);
+}
+const cm = mm=>(mm/10).toFixed(1), inch = mm=>(mm/25.4).toFixed(1);
+const both = mm=>cm(mm)+" cm · "+inch(mm)+" in";
+
+/* ---------- Photo measurer ---------- */
+function Measurer(root, onLength){
+  root.innerHTML = `
+    <div class="card">
+      <p class="tip" data-i18n="mTip"></p>
+      <div class="row">
+        <button class="btn" type="button" data-a="take" data-i18n="mTake"></button>
+        <button class="btn ghost" type="button" data-a="choose" data-i18n="mChoose"></button>
+      </div>
+      <input type="file" accept="image/*" capture="environment" hidden data-f="take">
+      <input type="file" accept="image/*" hidden data-f="choose">
+      <p class="hint" data-r="hint"></p>
+      <div class="canvaswrap" data-r="cw" hidden><canvas data-r="cv"></canvas></div>
+      <div class="row" data-r="tools" hidden>
+        <button class="btn ghost small" type="button" data-a="undo" data-i18n="mUndo"></button>
+        <button class="btn ghost small" type="button" data-a="reset" data-i18n="mReset"></button>
+      </div>
+      <p class="warn" data-r="warn" hidden></p>
+      <label class="f" style="margin-top:14px" data-i18n="mManual"></label>
+      <div class="row">
+        <input type="number" inputmode="decimal" min="1" step="0.1" data-r="man" aria-label="Length">
+        <select data-r="unit" aria-label="Unit"><option value="cm">cm</option><option value="in">in</option></select>
+        <button class="btn ghost small" type="button" data-a="use" data-i18n="mUse"></button>
+      </div>
+    </div>`;
+  const $=s=>root.querySelector(s), R=n=>root.querySelector('[data-r="'+n+'"]');
+  const cv=R("cv"), ctx=cv.getContext("2d");
+  const off=document.createElement("canvas");
+  let img=false, pts=[], drag=-1, scale=1, dpr=Math.max(1,window.devicePixelRatio||1);
+
+  function load(file){
+    if(!file) return;
+    const url=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{
+      const m=Math.min(1, 2000/Math.max(im.naturalWidth,im.naturalHeight));
+      off.width=Math.round(im.naturalWidth*m); off.height=Math.round(im.naturalHeight*m);
+      off.getContext("2d").drawImage(im,0,0,off.width,off.height);
+      URL.revokeObjectURL(url);
+      img=true; pts=[]; layout(); update();
+    };
+    im.onerror=()=>{ URL.revokeObjectURL(url); };
+    im.src=url;
+  }
+  function layout(){
+    const avail=Math.min(root.clientWidth-34, 520);
+    scale=Math.min(avail/off.width, 520/off.height);
+    const w=Math.round(off.width*scale), h=Math.round(off.height*scale);
+    cv.style.width=w+"px"; cv.style.height=h+"px";
+    cv.width=w*dpr; cv.height=h*dpr;
+    R("cw").hidden=false; R("tools").hidden=false;
+  }
+  const disp=p=>[p[0]*scale,p[1]*scale];
+  function draw(){
+    if(!img) return;
+    const w=cv.width/dpr,h=cv.height/dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.drawImage(off,0,0,w,h);
+    ctx.lineWidth=2; ctx.strokeStyle="#82adc4";
+    if(pts.length>=2){
+      ctx.beginPath(); const c=pts.slice(0,4).map(disp);
+      ctx.moveTo(c[0][0],c[0][1]); for(let i=1;i<c.length;i++) ctx.lineTo(c[i][0],c[i][1]);
+      if(pts.length>=4) ctx.closePath(); ctx.stroke();
+    }
+    if(pts.length>=6){
+      const a=disp(pts[4]),b=disp(pts[5]); ctx.strokeStyle="#e0b13c"; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+    }
+    pts.forEach((p,i)=>{
+      const d=disp(p); ctx.fillStyle=i<4?"#82adc4":"#e0b13c";
+      ctx.beginPath(); ctx.arc(d[0],d[1],9,0,7); ctx.fill();
+      ctx.lineWidth=2; ctx.strokeStyle="#111"; ctx.stroke();
+      ctx.fillStyle="#111"; ctx.font="600 11px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillText(i<4?String(i+1):(i==4?"A":"B"),d[0],d[1]+.5);
+    });
+    if(drag>=0){ // magnifier
+      const p=pts[drag], d=disp(p), r=44, z=3;
+      const lx = d[0]<w/2 ? w-r-8 : r+8, ly=r+8;
+      ctx.save(); ctx.beginPath(); ctx.arc(lx,ly,r,0,7); ctx.clip();
+      ctx.fillStyle="#000"; ctx.fillRect(lx-r,ly-r,2*r,2*r);
+      ctx.drawImage(off,p[0]-r/z/scale,p[1]-r/z/scale,2*r/z/scale,2*r/z/scale,lx-r,ly-r,2*r,2*r);
+      ctx.restore();
+      ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(lx,ly,r,0,7); ctx.stroke();
+      ctx.strokeStyle="#ff3b30"; ctx.lineWidth=1; ctx.beginPath();
+      ctx.moveTo(lx-8,ly);ctx.lineTo(lx+8,ly);ctx.moveTo(lx,ly-8);ctx.lineTo(lx,ly+8);ctx.stroke();
+    }
+  }
+  function update(){
+    const n=pts.length;
+    R("hint").textContent = !img ? t("hNone") : n<4 ? t("hCard",{n:n+1}) : n==4 ? t("hS1") : n==5 ? t("hS2") : t("hDone");
+    draw();
+    const wr=R("warn");
+    if(n===6){
+      let mm=0; try{ mm=stripLengthMm(pts); }catch(e){}
+      if(isFinite(mm)&&mm>20&&mm<900){ wr.hidden=true; onLength(mm); }
+      else { wr.hidden=false; wr.textContent=t("wBad"); }
+    } else wr.hidden=true;
+  }
+  root.update=update;
+  function pos(e){ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/scale,(e.clientY-r.top)/scale]; }
+  cv.addEventListener("pointerdown",e=>{
+    if(!img) return; e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    const p=pos(e); let best=-1,bd=34/scale;
+    pts.forEach((q,i)=>{ const d=Math.hypot(q[0]-p[0],q[1]-p[1]); if(d<bd){bd=d;best=i;} });
+    if(best<0 && pts.length<6){ pts.push(p); best=pts.length-1; }
+    drag=best; update();
+  });
+  cv.addEventListener("pointermove",e=>{
+    if(drag<0) return; e.preventDefault();
+    const p=pos(e); pts[drag]=[Math.max(0,Math.min(off.width,p[0])),Math.max(0,Math.min(off.height,p[1]))]; update();
+  });
+  const up=()=>{ drag=-1; update(); };
+  cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
+  root.addEventListener("click",e=>{
+    const a=e.target.closest("[data-a]"); if(!a) return;
+    const k=a.dataset.a;
+    if(k==="take") $('[data-f="take"]').click();
+    if(k==="choose") $('[data-f="choose"]').click();
+    if(k==="undo"){ pts.pop(); update(); }
+    if(k==="reset"){ pts=[]; update(); }
+    if(k==="use"){
+      let v=parseFloat(R("man").value); if(!(v>0)) return;
+      const mm = R("unit").value==="in" ? v*25.4 : v*10;
+      onLength(mm);
+    }
+  });
+  root.querySelectorAll("input[type=file]").forEach(f=>f.addEventListener("change",()=>{ load(f.files[0]); f.value=""; }));
+  window.addEventListener("resize",()=>{ if(img){ layout(); draw(); } });
+  update();
+  return root;
+}
+
+/* ---------- Results ---------- */
+function resBlock(label, body, empty){
+  return `<div class="label">${label}</div>` + (empty ? `<div class="big">${t("none")}</div>` : body);
+}
+function ringHTML(d){
+  const r=ringFromDia(d);
+  return `<div class="big">US ${r.us}</div>
+  <div class="chips"><span class="chip">UK <b>${r.uk}</b></span><span class="chip">EU <b>${r.eu}</b></span></div>
+  <table class="t"><tr><td>${t("inside")}</td><td>${d.toFixed(1)} mm</td></tr><tr><td>${t("circ")}</td><td>${(Math.PI*d).toFixed(1)} mm</td></tr></table>
+  <p class="tip" style="margin-top:10px">${t("guide")}</p>`;
+}
+function wristHTML(c){
+  const row=(k,add)=>`<tr><td>${t(k)}</td><td>${both(c+add)}</td></tr>`;
+  return `<div class="big">${cm(c)} <small>cm · ${inch(c)} in</small></div>
+  <h3>${t("bracelet")}</h3><table class="t">${row("snug",10)}${row("comfy",17)}${row("loose",25)}</table>`;
+}
+function neckHTML(c){
+  const row=(k,add)=>`<tr><td>${t(k)}</td><td>${both(c+add)}</td></tr>`;
+  return `<div class="big">${cm(c)} <small>cm · ${inch(c)} in</small></div>
+  <h3>${t("necklace")}</h3><table class="t">${row("choker",20)}${row("comfy",40)}${row("loose",60)}</table>`;
+}
+function shareText(){
+  const L=[t("shareHead")+" – Lera Lee & Ivy"];
+  if(sizes.ring){ const r=ringFromDia(sizes.ring); L.push(`${t("ringWord")}: US ${r.us} / UK ${r.uk} / EU ${r.eu} (${sizes.ring.toFixed(1)} mm)`); }
+  if(sizes.wrist) L.push(`${t("wristWord")}: ${both(sizes.wrist)}`);
+  if(sizes.neck) L.push(`${t("neckWord")}: ${both(sizes.neck)}`);
+  return L.length>1 ? L.join("\n") : "";
+}
+function render(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent=t(el.dataset.i18n); });
+  document.title = t("h1")+" · Lera Lee & Ivy";
+  $("lang").textContent = lang==="en" ? "IT" : "EN";
+  const set=(id,label,html,has)=>{ const el=$(id); el.className="card res"+(has?"":" empty"); el.innerHTML=resBlock(label,html,!has); };
+  set("res-ring",t("rRing"),sizes.ring?ringHTML(sizes.ring):"",!!sizes.ring);
+  set("res-wrist",t("rWrist"),sizes.wrist?wristHTML(sizes.wrist):"",!!sizes.wrist);
+  set("res-neck",t("rNeck"),sizes.neck?neckHTML(sizes.neck):"",!!sizes.neck);
+  const txt=shareText();
+  $("mine-text").value=txt;
+  $("mine-card").innerHTML = txt ? txt.split("\n").slice(1).map(l=>{ const i=l.indexOf(":"); return `<table class="t"><tr><td>${l.slice(0,i)}</td><td>${l.slice(i+1).trim()}</td></tr></table>`; }).join("") : `<p class="tip" style="margin:0">${t("mineEmpty")}</p>`;
+  $("dia-val").textContent=(sizes.ring||curDia).toFixed(1)+" mm";
+  ["ring","wrist","neck"].forEach(k=>{ const m=$("meas-"+k); if(m.update) m.update(); });
+}
+const $ = id=>document.getElementById(id);
+
+/* ---------- Tabs ---------- */
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name));
+  ["ring","wrist","neck","mine"].forEach(k=>{ $("p-"+k).hidden = k!==name; });
+  if(name==="ring") layoutRing();
+  try{ history.replaceState(null,"","#"+name); }catch(e){}
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+document.querySelector("#tabs").addEventListener("keydown",e=>{
+  const names=["ring","wrist","neck","mine"], cur=names.findIndex(n=>$("tab-"+n).getAttribute("aria-selected")==="true");
+  if(e.key==="ArrowRight"||e.key==="ArrowLeft"){ const n=names[(cur+(e.key==="ArrowRight"?1:3))%4]; showTab(n); $("tab-"+n).focus(); }
+});
+
+/* ---------- Ring: on-screen match ---------- */
+let curDia = sizes.ring || 17.3;
+const calRange=$("cal-range");
+function layoutRing(){
+  const maxW=Math.max(160,Math.floor($("p-ring").clientWidth-34));
+  calRange.max=maxW;
+  if(!ppm) ppm=Math.min(maxW,340)/CARD_H;
+  let w=ppm*CARD_H; if(w>maxW){ w=maxW; }
+  calRange.value=Math.round(w);
+  paintRing();
+}
+function paintRing(){
+  $("calbar").style.width=Math.round(ppm*CARD_H)+"px";
+  const dpx=curDia*ppm; const c=$("circle"); c.style.width=c.style.height=dpx+"px";
+  $("dia-range").value=curDia;
+  $("dia-val").textContent=curDia.toFixed(1)+" mm";
+}
+function setPpm(px){
+  ppm=px/CARD_H; try{ localStorage.setItem("ll_ppm",String(ppm)); }catch(e){}
+  paintRing();
+}
+calRange.addEventListener("input",()=>setPpm(+calRange.value));
+$("cal-minus").addEventListener("click",()=>{ calRange.value=+calRange.value-1; setPpm(+calRange.value); });
+$("cal-plus").addEventListener("click",()=>{ calRange.value=+calRange.value+1; setPpm(+calRange.value); });
+$("dia-range").addEventListener("input",e=>{ curDia=+e.target.value; sizes.ring=curDia; save(); paintRing(); render(); });
+function ringMode(m){
+  $("m-match").setAttribute("aria-pressed",m==="match"); $("m-strip").setAttribute("aria-pressed",m==="strip");
+  $("ring-match").hidden=m!=="match"; $("ring-strip").hidden=m!=="strip";
+  if(m==="match") layoutRing(); else $("meas-ring").update&&$("meas-ring").update();
+}
+$("m-match").addEventListener("click",()=>ringMode("match"));
+$("m-strip").addEventListener("click",()=>ringMode("strip"));
+
+/* ---------- Measurers ---------- */
+Measurer($("meas-ring"),mm=>{ const d=mm/Math.PI; if(d<11||d>26){ return; } sizes.ring=d; curDia=Math.min(23,Math.max(13,d)); save(); render(); });
+Measurer($("meas-wrist"),mm=>{ sizes.wrist=mm; save(); render(); });
+Measurer($("meas-neck"),mm=>{ sizes.neck=mm; save(); render(); });
+
+/* ---------- My sizes ---------- */
+$("copy").addEventListener("click",async()=>{
+  const ta=$("mine-text"), msg=$("copy-msg"); if(!ta.value) return;
+  let ok=false;
+  try{ await navigator.clipboard.writeText(ta.value); ok=true; }catch(e){}
+  if(!ok){ try{ ta.focus(); ta.select(); ok=document.execCommand("copy"); }catch(e){} }
+  msg.textContent = ok ? t("copied") : t("copyFail"); msg.className="tip"+(ok?" ok":"");
+});
+$("clear").addEventListener("click",()=>{ sizes={ring:null,wrist:null,neck:null}; curDia=17.3; save(); paintRing(); render(); $("copy-msg").textContent=""; });
+$("lang").addEventListener("click",()=>{ lang=lang==="en"?"it":"en"; try{localStorage.setItem("ll_lang",lang);}catch(e){} render(); });
+
+/* ---------- Start ---------- */
+render();
+ringMode("match");
+const h=(location.hash||"").slice(1);
+showTab(["ring","wrist","neck","mine"].includes(h)?h:"ring");
+window.addEventListener("hashchange",()=>{ const x=location.hash.slice(1); if(["ring","wrist","neck","mine"].includes(x)) showTab(x); });
+window.addEventListener("resize",()=>{ if(!$("p-ring").hidden && !$("ring-match").hidden) layoutRing(); });
+</script>
+</body>
+</html>
